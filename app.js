@@ -397,6 +397,10 @@ function renderProgramDetail() {
           </label>
           <button class="primary-button" type="submit">Kirim Ulasan</button>
         </form>
+        <div class="review-preview" aria-live="polite">
+          <p class="eyebrow">Ulasan Terbaru</p>
+          <div id="reviewPreview"></div>
+        </div>
       </aside>
     </div>
     <section class="section">
@@ -424,6 +428,7 @@ function renderProgramDetail() {
     });
   });
   renderReviewList();
+  renderReviewPreview();
 }
 
 function renderReviewList() {
@@ -433,6 +438,16 @@ function renderReviewList() {
   $("#reviewList").innerHTML = reviews.length
     ? reviews.map(reviewMarkup).join("")
     : `<article class="review-item"><p>Belum ada ulasan untuk filter ini.</p></article>`;
+}
+
+function renderReviewPreview() {
+  const preview = $("#reviewPreview");
+  if (!preview) return;
+  const latestReview = reviewsFor(activeProgramId)[0];
+
+  preview.innerHTML = latestReview
+    ? reviewMarkup(latestReview)
+    : `<p class="review-preview-empty">Ulasan yang kamu kirim akan tampil di sini.</p>`;
 }
 
 function reviewMarkup(review) {
@@ -470,6 +485,7 @@ async function handleReviewSubmit(event) {
   try {
     const savedReview = USE_SUPABASE ? await submitReviewToSupabase(review) : review;
     store.reviews.unshift(savedReview);
+    if (USE_SUPABASE) store.reviews = await fetchReviewsFromSupabase();
   } catch (error) {
     setSubmitState(form, false);
     showToast("Ulasan belum terkirim. Silakan coba lagi.");
@@ -481,7 +497,8 @@ async function handleReviewSubmit(event) {
   save();
   renderAll();
   renderProgramDetail();
-  showToast("Terima kasih. Penilaianmu sangat membantu kami meningkatkan kualitas Program Kerja.");
+  $("#reviewPreview")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  showToast("Ulasan berhasil dikirim dan ditampilkan pada bagian Ulasan Terbaru.");
 }
 
 async function handleAspirationSubmit(event) {
