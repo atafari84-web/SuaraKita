@@ -964,3 +964,93 @@ body {
     linear-gradient(rgba(10, 16, 18, 0.84), rgba(10, 16, 18, 0.9)),
     url("background.jpg") center / cover no-repeat;
 }
+
+
+/* Make the school photo visible while keeping every page readable. */
+.app-shell::before {
+  inset: -6px;
+  background:
+    linear-gradient(rgba(246, 248, 250, 0.48), rgba(246, 248, 250, 0.62)),
+    url("background.jpg") center / cover no-repeat;
+  filter: blur(3px) saturate(1.08);
+  transform: scale(1.015);
+}
+
+[data-theme="dark"] .app-shell::before {
+  background:
+    linear-gradient(rgba(10, 16, 18, 0.52), rgba(10, 16, 18, 0.66)),
+    url("background.jpg") center / cover no-repeat;
+}
+
+.name-card,
+.program-card,
+.admin-item,
+.review-item,
+.aspiration-item,
+.detail-main,
+.review-box,
+.panel-form,
+.insight-panel,
+.chart-card,
+.metric-card,
+.about-card {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.review-preview {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.review-preview .eyebrow {
+  margin: 0 0 0.5rem;
+}
+
+.review-preview .review-item {
+  padding: 0.85rem;
+}
+
+.review-preview-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+#reviewList,
+#reviewPreview {
+  scroll-margin-top: 6rem;
+}
+
+@media (max-width: 640px) {
+  .app-shell::before {
+    inset: 0;
+    background:
+      linear-gradient(rgba(246, 248, 250, 0.38), rgba(246, 248, 250, 0.56)),
+      url("background.jpg") center top / cover no-repeat;
+    filter: saturate(1.1);
+    transform: none;
+  }
+
+  [data-theme="dark"] .app-shell::before {
+    background:
+      linear-gradient(rgba(10, 16, 18, 0.44), rgba(10, 16, 18, 0.6)),
+      url("background.jpg") center top / cover no-repeat;
+  }
+
+  .name-card,
+  .program-card,
+  .admin-item,
+  .review-item,
+  .aspiration-item,
+  .detail-main,
+  .review-box,
+  .panel-form,
+  .insight-panel,
+  .chart-card,
+  .metric-card,
+  .about-card {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+  }
+}
