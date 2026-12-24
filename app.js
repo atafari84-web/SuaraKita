@@ -410,12 +410,13 @@ function renderProgramDetail() {
           <h2>Ulasan Siswa</h2>
         </div>
       </div>
-      <div class="review-filters">
+      <div class="review-list" id="reviewList" aria-live="polite"></div>
+      <div class="review-filters" aria-label="Filter ulasan">
         ${["Semua", "5", "4", "3", "2", "1"]
           .map((value) => `<button class="${activeReviewFilter === value ? "active" : ""}" data-filter="${value}">${value === "Semua" ? "Semua" : stars(Number(value))}</button>`)
           .join("")}
       </div>
-      <div class="review-list" id="reviewList"></div>
+
     </section>
   `;
 
