@@ -1054,3 +1054,32 @@ body {
     background: color-mix(in srgb, var(--surface) 86%, transparent);
   }
 }
+
+
+/* Put submitted reviews in view before the optional rating filters. */
+.review-list {
+  margin: 1rem 0 1.1rem;
+}
+
+.review-list .review-item {
+  overflow-wrap: anywhere;
+  border-left: 4px solid var(--teal);
+  box-shadow: 0 10px 26px rgba(9, 40, 43, 0.14);
+}
+
+.review-list .review-item p {
+  margin: 0.55rem 0;
+  line-height: 1.6;
+}
+
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+@media (max-width: 640px) {
+  .review-list .review-item {
+    padding: 1rem;
+  }
+}
