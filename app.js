@@ -252,7 +252,9 @@ function setupFilters() {
 }
 
 function setupForms() {
-  $("#aspirationForm").addEventListener("submit", handleAspirationSubmit);
+  const aspirationForm = $("#aspirationForm");
+  aspirationForm.addEventListener("submit", handleAspirationSubmit);
+  aspirationForm.addEventListener("invalid", handleInvalidField, true);
   $("#programForm").addEventListener("submit", handleProgramSubmit);
   $("#adminLoginForm").addEventListener("submit", handleAdminLogin);
   $("#adminLogout").addEventListener("click", handleAdminLogout);
@@ -414,7 +416,8 @@ function renderProgramDetail() {
   `;
 
   $("#reviewForm").addEventListener("submit", handleReviewSubmit);
-  $$(".review-filters button").forEach((button) => {
+  $("#reviewForm").addEventListener("invalid", handleInvalidField, true);
+  $(".review-filters button").forEach((button) => {
     button.addEventListener("click", () => {
       activeReviewFilter = button.dataset.filter;
       renderProgramDetail();
@@ -445,12 +448,15 @@ function reviewMarkup(review) {
 
 async function handleReviewSubmit(event) {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget));
+  const form = event.currentTarget;
+  if (form.dataset.submitting === "true") return;
+  const data = Object.fromEntries(new FormData(form));
   if ((data.reason || "").trim().length < 15) {
     showToast("Alasan penilaian minimal 15 karakter.");
     return;
   }
 
+  setSubmitState(form, true, "Mengirim Ulasan...");
   const review = {
     id: createId(),
     programId: activeProgramId,
@@ -465,11 +471,13 @@ async function handleReviewSubmit(event) {
     const savedReview = USE_SUPABASE ? await submitReviewToSupabase(review) : review;
     store.reviews.unshift(savedReview);
   } catch (error) {
-    showToast("Ulasan belum terkirim. Periksa koneksi Supabase dan policy database.");
+    setSubmitState(form, false);
+    showToast("Ulasan belum terkirim. Silakan coba lagi.");
     return;
   }
 
-  event.currentTarget.reset();
+  form.reset();
+  setSubmitState(form, false);
   save();
   renderAll();
   renderProgramDetail();
@@ -478,12 +486,15 @@ async function handleReviewSubmit(event) {
 
 async function handleAspirationSubmit(event) {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget));
+  const form = event.currentTarget;
+  if (form.dataset.submitting === "true") return;
+  const data = Object.fromEntries(new FormData(form));
   if ((data.body || "").trim().length < 30) {
     showToast("Isi aspirasi minimal 30 karakter.");
     return;
   }
 
+  setSubmitState(form, true, "Mengirim Aspirasi...");
   const aspiration = {
     id: createId(),
     name: cleanText(data.name) || "Anonim",
@@ -501,11 +512,13 @@ async function handleAspirationSubmit(event) {
       : aspiration;
     store.aspirations.unshift(savedAspiration);
   } catch (error) {
-    showToast("Aspirasi belum terkirim. Periksa koneksi Supabase dan policy database.");
+    setSubmitState(form, false);
+    showToast("Aspirasi belum terkirim. Silakan coba lagi.");
     return;
   }
 
-  event.currentTarget.reset();
+  form.reset();
+  setSubmitState(form, false);
   save();
   renderAll();
   showToast("Terima kasih telah menyampaikan aspirasi. Suaramu akan menjadi bahan evaluasi bagi OSIS dan MPK.");
@@ -954,6 +967,37 @@ function relativeTime(timestamp) {
   if (days === 0) return "hari ini";
   if (days === 1) return "1 hari lalu";
   return `${days} hari lalu`;
+}
+
+function handleInvalidField(event) {
+  const messages = {
+    className: "Kelas wajib diisi.",
+    role: "Pilih peran terlebih dahulu.",
+    recipient: "Pilih tujuan aspirasi terlebih dahulu.",
+    rating: "Pilih rating terlebih dahulu.",
+    body: "Isi aspirasi minimal 30 karakter.",
+    reason: "Alasan penilaian minimal 15 karakter.",
+  };
+  showToast(messages[event.target.name] || "Lengkapi kolom wajib terlebih dahulu.");
+}
+
+function setSubmitState(form, isSubmitting, loadingLabel = "Mengirim...") {
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+
+  if (isSubmitting) {
+    form.dataset.submitting = "true";
+    button.dataset.defaultLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = loadingLabel;
+    form.setAttribute("aria-busy", "true");
+    return;
+  }
+
+  delete form.dataset.submitting;
+  button.disabled = false;
+  button.textContent = button.dataset.defaultLabel || button.textContent;
+  form.removeAttribute("aria-busy");
 }
 
 function showToast(message) {
