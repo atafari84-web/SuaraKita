@@ -1083,3 +1083,26 @@ body {
     padding: 1rem;
   }
 }
+
+/* Teks panjang tanpa spasi tidak boleh melebarkan kotak aspirasi. */
+.form-layout > *,
+.insight-panel > div > *,
+.admin-list > * {
+  min-width: 0;
+}
+
+.insight-panel > div,
+.admin-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.aspiration-item,
+.admin-item {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 980px) {
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
