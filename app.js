@@ -336,11 +336,11 @@ function programCard(program) {
   const rating = averageRating(program.id);
   return `
     <article class="program-card" onclick="location.hash='#detail/${program.id}'">
-      <div class="program-logo">${initials(program.name)}</div>
+      <div class="program-logo">${escapeHTML(initials(program.name))}</div>
       <div>
-        <h3>${program.name}</h3>
-        <div class="program-meta">${program.category}</div>
-        <p>${program.shortDescription}</p>
+        <h3>${escapeHTML(program.name)}</h3>
+        <div class="program-meta">${escapeHTML(program.category)}</div>
+        <p>${escapeHTML(program.shortDescription)}</p>
         <div class="program-meta">
           <span class="stars">${stars(Math.round(rating))}</span>
           ${rating.toFixed(1)} · ${reviewCount} ulasan · ${reviewCount} penilai
@@ -360,26 +360,26 @@ function renderProgramDetail() {
     <div class="detail-shell">
       <article class="detail-main">
         <div class="detail-head">
-          <div class="program-logo">${initials(program.name)}</div>
+          <div class="program-logo">${escapeHTML(initials(program.name))}</div>
           <div>
-            <span class="category-pill">${program.category}</span>
-            <h1>${program.name}</h1>
-            <p class="program-meta">Penanggung jawab: ${program.owner}</p>
-            <p><span class="status-pill ${program.status === "Selesai" ? "maroon" : ""}">${program.status}</span></p>
+            <span class="category-pill">${escapeHTML(program.category)}</span>
+            <h1>${escapeHTML(program.name)}</h1>
+            <p class="program-meta">Penanggung jawab: ${escapeHTML(program.owner)}</p>
+            <p><span class="status-pill ${program.status === "Selesai" ? "maroon" : ""}">${escapeHTML(program.status)}</span></p>
           </div>
         </div>
         <h2>Deskripsi Lengkap</h2>
-        <p>${program.description}</p>
+        <p>${escapeHTML(program.description)}</p>
         <h2>Tujuan Program</h2>
-        <p>${program.goal}</p>
+        <p>${escapeHTML(program.goal)}</p>
         <h2>Target Peserta</h2>
-        <p>${program.target}</p>
+        <p>${escapeHTML(program.target)}</p>
       </article>
       <aside class="review-box">
         <h2>Beri Ulasan</h2>
         <form class="panel-form" id="reviewForm">
-          <label>Nama <span>Opsional</span><input name="name" type="text" /></label>
-          <label>Kelas<input name="className" type="text" required placeholder="Contoh: XI-A" /></label>
+          <label>Nama <span>Opsional</span><input name="name" type="text" maxlength="80" /></label>
+          <label>Kelas<input name="className" type="text" maxlength="20" required placeholder="Contoh: XI-A" /></label>
           <div>
             <strong>Rating</strong>
             <div class="rating-input" aria-label="Rating 1 sampai 5">
@@ -393,7 +393,7 @@ function renderProgramDetail() {
           </div>
           <label>
             Alasan Penilaian
-            <textarea name="reason" minlength="15" required placeholder="Ceritakan pengalaman atau alasan kamu memberikan penilaian terhadap program kerja ini."></textarea>
+            <textarea name="reason" minlength="15" maxlength="1000" required placeholder="Ceritakan pengalaman atau alasan kamu memberikan penilaian terhadap program kerja ini."></textarea>
           </label>
           <button class="primary-button" type="submit">Kirim Ulasan</button>
         </form>
@@ -422,7 +422,7 @@ function renderProgramDetail() {
 
   $("#reviewForm").addEventListener("submit", handleReviewSubmit);
   $("#reviewForm").addEventListener("invalid", handleInvalidField, true);
-  $(".review-filters button").forEach((button) => {
+  $$(".review-filters button").forEach((button) => {
     button.addEventListener("click", () => {
       activeReviewFilter = button.dataset.filter;
       renderProgramDetail();
@@ -563,13 +563,15 @@ function renderAspirations() {
 
 async function handleProgramSubmit(event) {
   event.preventDefault();
+  // currentTarget kosong setelah await, jadi simpan dulu.
+  const form = event.currentTarget;
   if (!isAdminLoggedIn()) {
     showToast("Silakan login sebagai admin terlebih dahulu.");
     renderAdminGate();
     return;
   }
 
-  const data = Object.fromEntries(new FormData(event.currentTarget));
+  const data = Object.fromEntries(new FormData(form));
   const payload = {
     id: data.id,
     name: cleanText(data.name),
@@ -598,7 +600,7 @@ async function handleProgramSubmit(event) {
         : store.programs[0]?.id;
     }
 
-    event.currentTarget.reset();
+    form.reset();
     save();
     renderAll();
     showToast("Program kerja berhasil disimpan ke Supabase.");
@@ -612,8 +614,8 @@ function renderAdmin() {
     .map(
       (program) => `
       <article class="admin-item">
-        <strong>${program.name}</strong>
-        <small>${program.category} · ${program.status} · ${reviewsFor(program.id).length} ulasan</small>
+        <strong>${escapeHTML(program.name)}</strong>
+        <small>${escapeHTML(program.category)} · ${escapeHTML(program.status)} · ${reviewsFor(program.id).length} ulasan</small>
         <div class="admin-actions">
           <button class="ghost-button small" onclick="editProgram('${program.id}')">Edit</button>
           <button class="danger-button small" onclick="deleteProgram('${program.id}')">Hapus</button>
@@ -682,8 +684,8 @@ function renderStats() {
 
   const ranked = [...store.programs].sort((a, b) => averageRating(b.id) - averageRating(a.id));
   $("#rankSummary").innerHTML = `
-    <article class="admin-item"><strong>Rating tertinggi</strong><span>${ranked[0]?.name || "-"} · ${averageRating(ranked[0]?.id).toFixed(1)}</span></article>
-    <article class="admin-item"><strong>Rating terendah</strong><span>${ranked[ranked.length - 1]?.name || "-"} · ${averageRating(ranked[ranked.length - 1]?.id).toFixed(1)}</span></article>
+    <article class="admin-item"><strong>Rating tertinggi</strong><span>${escapeHTML(ranked[0]?.name || "-")} · ${averageRating(ranked[0]?.id).toFixed(1)}</span></article>
+    <article class="admin-item"><strong>Rating terendah</strong><span>${escapeHTML(ranked[ranked.length - 1]?.name || "-")} · ${averageRating(ranked[ranked.length - 1]?.id).toFixed(1)}</span></article>
   `;
 }
 
@@ -714,7 +716,9 @@ function setAdminTab(tab) {
 
 async function handleAdminLogin(event) {
   event.preventDefault();
-  const data = Object.fromEntries(new FormData(event.currentTarget));
+  // currentTarget kosong setelah await, jadi simpan dulu.
+  const form = event.currentTarget;
+  const data = Object.fromEntries(new FormData(form));
   const email = data.email.trim().toLowerCase();
   const password = data.password.trim();
 
@@ -743,7 +747,7 @@ async function handleAdminLogin(event) {
 
   verifiedAdminEmail = authData.user.email;
   localStorage.setItem("suarasiswa:adminSession", JSON.stringify({ email: authData.user.email, loginAt: Date.now() }));
-  event.currentTarget.reset();
+  form.reset();
   renderAdminGate();
   setAdminTab("stats");
   showToast("Login admin berhasil.");
@@ -819,29 +823,46 @@ window.editProgram = function editProgram(id) {
   form.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-window.deleteProgram = function deleteProgram(id) {
+window.deleteProgram = async function deleteProgram(id) {
   if (!isAdminLoggedIn()) {
     showToast("Silakan login sebagai admin terlebih dahulu.");
     renderAdminGate();
     return;
   }
-  if (!confirm("Hapus program kerja ini?")) return;
+  if (!confirm("Hapus program kerja ini beserta semua ulasannya?")) return;
+  if (!(await deleteFromSupabase("program_kerja", id))) return;
   store.programs = store.programs.filter((program) => program.id !== id);
   store.reviews = store.reviews.filter((review) => review.programId !== id);
+  if (activeProgramId === id) activeProgramId = store.programs[0]?.id;
   save();
   renderAll();
+  showToast("Program kerja berhasil dihapus.");
 };
 
-window.deleteReview = function deleteReview(id) {
+window.deleteReview = async function deleteReview(id) {
   if (!isAdminLoggedIn()) {
     showToast("Silakan login sebagai admin terlebih dahulu.");
     renderAdminGate();
     return;
   }
+  if (!confirm("Hapus ulasan ini?")) return;
+  if (!(await deleteFromSupabase("reviews", id))) return;
   store.reviews = store.reviews.filter((review) => review.id !== id);
   save();
   renderAll();
+  showToast("Ulasan berhasil dihapus.");
 };
+
+async function deleteFromSupabase(table, id) {
+  if (!USE_SUPABASE) return true;
+  // Tanpa izin, Supabase tidak memberi error, hanya menghapus 0 baris.
+  const { data, error } = await supabaseClient.from(table).delete().eq("id", id).select("id");
+  if (error || !data?.length) {
+    showToast("Gagal menghapus. Coba login ulang sebagai admin.");
+    return false;
+  }
+  return true;
+}
 
 function replyMarkup(reply) {
   if (!reply) return "";
@@ -966,13 +987,7 @@ function slugify(text) {
 }
 
 function cleanText(text = "") {
-  return text
-    .trim()
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+  return text.trim();
 }
 
 function createId() {

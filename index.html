@@ -155,8 +155,8 @@
           <div class="form-layout">
             <form class="panel-form" id="aspirationForm">
               <div class="two-col">
-                <label>Nama <span>Opsional</span><input name="name" type="text" /></label>
-                <label>Kelas<input name="className" type="text" required placeholder="Contoh: XI-A" /></label>
+                <label>Nama <span>Opsional</span><input name="name" type="text" maxlength="80" /></label>
+                <label>Kelas<input name="className" type="text" maxlength="20" required placeholder="Contoh: XI-A" /></label>
               </div>
               <div class="two-col">
                 <label>
@@ -188,6 +188,7 @@
                   name="body"
                   required
                   minlength="30"
+                  maxlength="2000"
                   placeholder="Tuliskan kritik, saran, maupun ide yang dapat membantu sekolah menjadi lebih baik."
                 ></textarea>
               </label>
