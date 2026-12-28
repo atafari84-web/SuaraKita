@@ -1106,3 +1106,31 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Teks panjang tanpa spasi tidak boleh keluar dari kotak ulasan dan detail program. */
+.review-item,
+.detail-main,
+.program-card {
+  overflow-wrap: anywhere;
+}
+
+.detail-shell > *,
+.review-box > *,
+.review-preview > div,
+.review-list > *,
+.review-item {
+  min-width: 0;
+}
+
+.review-box,
+.review-preview,
+.review-preview > div,
+.review-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 980px) {
+  .detail-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
