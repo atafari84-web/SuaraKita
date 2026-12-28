@@ -1134,3 +1134,8 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Kotak statistik beranda setinggi isinya, tidak ikut memanjang. */
+.hero > .hero-panel {
+  align-self: center;
+}
