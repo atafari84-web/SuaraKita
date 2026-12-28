@@ -1139,3 +1139,12 @@ body {
 .hero > .hero-panel {
   align-self: center;
 }
+
+/* Jarak di dalam kotak "Tujuan Utama" pada halaman Tentang. */
+.about-card {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.about-card ul {
+  padding-left: 1.25rem;
+}
